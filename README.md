@@ -10,6 +10,5 @@ Push this folder to a GitHub repo, create a Railway project from it, and deploy.
 (`server.js`, no dependencies) and supplies `PORT`. Then use Settings > Networking > Generate Domain.
 
 ## Change the questions
-Edit `data/question-bank.xlsx` (same columns as the original), then run `python tools/make_data.py`
+Edit `data/question-bank.xlsx` (service families) or `data/domain4-question-bank.xlsx` (Exam Domain 4), then run `python tools/make_data.py`
 (needs `openpyxl`). It rewrites `public/questions.json`.
-# aws-clf-c02-quiz

@@ -69,6 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fam:hover{border-color:var(--accent)}
 .fam .n{font-weight:600;line-height:1.3}
 .fam .m{font:500 .78rem var(--f-mono);color:var(--muted)}
+.fam .foc{font-size:.82rem;color:var(--muted);line-height:1.4}
 .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto;display:flex}
 .bar i{display:block;height:100%}
 .bar .m4{background:var(--ok)}.bar .m2{background:var(--accent)}
@@ -187,25 +188,27 @@ function renderHome(){
       h('span',{class:'sub',text:plural(daily.length,'question')+' · '+c.due+' due, '+Math.max(0,daily.length-Math.min(c.due,daily.length))+' new or revisit'})),
     h('button',{class:'mode',onclick:function(){start('Mixed quiz',shuffle(all).slice(0,20))}},
       h('span',{class:'t',text:'Mixed quiz'}),
-      h('span',{class:'sub',text:'20 random questions from every family'})),
+      h('span',{class:'sub',text:'20 random questions from every family and topic'})),
     h('button',{class:'mode',disabled:!retry.length,onclick:function(){start('Retry missed',shuffle(retry).slice(0,20))}},
       h('span',{class:'t',text:'Retry missed'}),
       h('span',{class:'sub',text:retry.length?plural(retry.length,'question')+' you last got wrong':'Nothing missed right now'})));
   app.appendChild(h('section',{class:'sec',style:'margin-top:0'},h('h2',{text:'Start here'}),modes));
 
-  var seg=h('div',{class:'seg',role:'group','aria-label':'Questions per family drill'});
-  [10,25,0].forEach(function(n){seg.appendChild(h('button',{type:'button','aria-pressed':String(famLen===n),onclick:function(){famLen=n;render()}},n?String(n):'All'))});
-  var grid=h('div',{class:'fams'});
-  DATA.families.forEach(function(f){
-    var list=all.filter(function(q){return q.f===f.name}),fc=counts(list);
-    var m=fc.mastered/fc.n*100,l=fc.learning/fc.n*100;
-    grid.appendChild(h('button',{class:'fam',onclick:function(){start(f.name,pick(list,famLen||list.length))}},
-      h('span',{class:'n',text:f.name}),
-      h('span',{class:'m',text:plural(f.services,'service')+' · '+plural(list.length,'question')}),
-      h('span',{class:'bar',role:'img','aria-label':fc.mastered+' of '+fc.n+' mastered'},h('i',{class:'m4',style:'width:'+m+'%'}),h('i',{class:'m2',style:'width:'+l+'%'})),
-      h('span',{class:'row'},h('span',{text:fc.mastered+'/'+fc.n+' mastered'}),fc.due?h('span',{class:'pill',text:fc.due+' due'}):null)))});
-  app.appendChild(h('section',{class:'sec'},
-    h('h2',{},'Drill one family',seg),grid,
+  function makeSeg(){var seg=h('div',{class:'seg',role:'group','aria-label':'Questions per drill'});
+    [10,25,0].forEach(function(n){seg.appendChild(h('button',{type:'button','aria-pressed':String(famLen===n),onclick:function(){famLen=n;render()}},n?String(n):'All'))});return seg}
+  function tiles(group){var grid=h('div',{class:'fams'});
+    DATA.families.filter(function(f){return f.group===group}).forEach(function(f){
+      var list=all.filter(function(q){return q.f===f.name}),fc=counts(list);
+      var m=fc.mastered/fc.n*100,l=fc.learning/fc.n*100;
+      grid.appendChild(h('button',{class:'fam',onclick:function(){start(f.name,pick(list,famLen||list.length))}},
+        h('span',{class:'n',text:f.name}),
+        h('span',{class:'m',text:(f.services?plural(f.services,'service')+' · ':'')+plural(list.length,'question')}),
+        f.focus?h('span',{class:'foc',text:f.focus}):null,
+        h('span',{class:'bar',role:'img','aria-label':fc.mastered+' of '+fc.n+' mastered'},h('i',{class:'m4',style:'width:'+m+'%'}),h('i',{class:'m2',style:'width:'+l+'%'})),
+        h('span',{class:'row'},h('span',{text:fc.mastered+'/'+fc.n+' mastered'}),fc.due?h('span',{class:'pill',text:fc.due+' due'}):null)))});
+    return grid}
+  app.appendChild(h('section',{class:'sec'},h('h2',{},'Service families',makeSeg()),tiles('service')));
+  app.appendChild(h('section',{class:'sec'},h('h2',{},'Exam Domain 4: billing, pricing and support',makeSeg()),tiles('d4'),
     h('div',{class:'legend'},h('span',{style:'--c:var(--ok)',text:'Mastered'}),h('span',{style:'--c:var(--accent)',text:'Learning'}),h('span',{style:'--c:var(--line)',text:'Not yet seen'}))));
 
   var foot=h('div',{class:'foot'},h('span',{text:'Progress is saved in this browser only. A right answer moves a question up a box and out to a longer gap; a wrong answer sends it back to box 1.'}));
@@ -215,7 +218,7 @@ function renderHome(){
       h('button',{class:'link',type:'button',onclick:home},'Cancel'))}},'Reset progress');
   foot.appendChild(rb);app.appendChild(foot)}
 
-function split(r){var i=r.indexOf(': ');return i<0?['',r]:[r.slice(0,i),r.slice(i+2)]}
+function split(q){var r=q.r;if(q.g==='d4')return ['',r];var i=r.indexOf(': ');return i<0?['',r]:[r.slice(0,i),r.slice(i+2)]}
 
 function renderQuiz(){
   var r=S.run,q=r.q,n=S.queue.length,answered=S.picked!=null,letters='ABCD';
@@ -230,7 +233,7 @@ function renderQuiz(){
     h('div',{class:'prog'},h('i',{style:'width:'+((S.i+(answered?1:0))/n*100)+'%'})),
     h('p',{class:'q',text:q.q}),opts);
   if(answered){
-    var ok=r.opts[S.picked].c,s=split(q.r);
+    var ok=r.opts[S.picked].c,s=split(q);
     card.appendChild(h('div',{class:'fb '+(ok?'ok':'bad'),role:'status'},
       h('h3',{text:ok?'Correct':'Not quite'}),
       h('p',{},s[0]?h('span',{class:'svc',text:s[0]+':'}):null,s[0]?' ':null,s[1])));
@@ -249,7 +252,7 @@ function renderResult(){
     h('div',{class:'res'},h('span',{class:'score',text:S.ok+' / '+n}),h('span',{style:'color:var(--muted)',text:pc+'% correct'})),
     h('p',{style:'margin:8px 0 0',text:m.length?('Read the '+m.length+' you missed below, then retry them while they are fresh.'):'Clean round. These questions will come back later at longer gaps.'}));
   if(m.length){var ul=h('ul',{class:'miss'});
-    m.forEach(function(q){var s=split(q.r);ul.appendChild(h('li',{},h('span',{class:'svc',text:s[0]}),h('span',{text:s[1]})))});card.appendChild(ul)}
+    m.forEach(function(q){var s=split(q);ul.appendChild(h('li',{},s[0]?h('span',{class:'svc',text:s[0]}):null,h('span',{text:s[1]})))});card.appendChild(ul)}
   var nav=h('div',{class:'nav'});
   nav.appendChild(h('button',{class:'btn ghost',type:'button',onclick:home},'Back to start'));
   if(m.length)nav.appendChild(h('button',{class:'btn',type:'button',onclick:function(){start('Retry round',shuffle(m))}},'Retry '+plural(m.length,'missed question')));

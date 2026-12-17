@@ -62,7 +62,19 @@ for i,r in enumerate(uniq):
         out.append(dict(f=fam,k='True / False',q=f"True or False: {svc} is primarily used as follows. {st}",o=['True','False'],a=0 if is_true else 1,r=rr))
     counts[out[-1]['k']]+=1
     assert 0<=out[-1]['a']<len(out[-1]['o']) and len(set(out[-1]['o']))==len(out[-1]['o']), out[-1]
-famlist=[dict(name=f, services=fam_services.get(f), n=sum(1 for x in out if x['f']==f)) for f in fams]
+famlist=[dict(name=f, group='service', services=fam_services.get(f), n=sum(1 for x in out if x['f']==f)) for f in fams]
+
+# ---- Exam Domain 4 (billing, pricing and support): original MCQs, used as-is ----
+wb4 = openpyxl.load_workbook('data/domain4-question-bank.xlsx')
+focus = {r[0]: r[2] for r in wb4['Overview'].iter_rows(min_row=5, values_only=True) if r[0] and r[2] and str(r[0])[:2]=='4.'}
+d4 = [r for r in wb4['Domain 4 Questions'].iter_rows(min_row=2, values_only=True) if r[0]]
+for r in d4:
+    topic,qn,typ,q,A,B,C,D,cor,ans,rat = r[:11]
+    opts=[clean(x) for x in (A,B,C,D)]
+    a='ABCD'.index(cor); assert opts[a]==clean(ans) and len(set(opts))==4, r
+    out.append(dict(f=topic,g='d4',k='Scenario' if typ.startswith('Scenario') else 'Concept',q=clean(q),o=opts,a=a,r=clean(rat)))
+for t in dict.fromkeys(r[0] for r in d4):
+    famlist.append(dict(name=t, group='d4', focus=focus.get(t,''), n=sum(1 for x in out if x['f']==t)))
 json.dump(dict(families=famlist, questions=out), open('public/questions.json','w'), ensure_ascii=False, separators=(',',':'))
 print(len(out), counts, file=sys.stderr)
 for x in out[:2]+out[2:8:2]: print(json.dumps(x,ensure_ascii=False), file=sys.stderr)
