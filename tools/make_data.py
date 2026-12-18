@@ -64,18 +64,27 @@ for i,r in enumerate(uniq):
     assert 0<=out[-1]['a']<len(out[-1]['o']) and len(set(out[-1]['o']))==len(out[-1]['o']), out[-1]
 famlist=[dict(name=f, group='service', services=fam_services.get(f), n=sum(1 for x in out if x['f']==f)) for f in fams]
 
-# ---- Exam Domain 4 (billing, pricing and support): original MCQs, used as-is ----
-wb4 = openpyxl.load_workbook('data/domain4-question-bank.xlsx')
-focus = {r[0]: r[2] for r in wb4['Overview'].iter_rows(min_row=5, values_only=True) if r[0] and r[2] and str(r[0])[:2]=='4.'}
-d4 = [r for r in wb4['Domain 4 Questions'].iter_rows(min_row=2, values_only=True) if r[0]]
-for r in d4:
-    topic,qn,typ,q,A,B,C,D,cor,ans,rat = r[:11]
-    opts=[clean(x) for x in (A,B,C,D)]
-    a='ABCD'.index(cor); assert opts[a]==clean(ans) and len(set(opts))==4, r
-    out.append(dict(f=topic,g='d4',k='Scenario' if typ.startswith('Scenario') else 'Concept',q=clean(q),o=opts,a=a,r=clean(rat)))
-for t in dict.fromkeys(r[0] for r in d4):
-    famlist.append(dict(name=t, group='d4', focus=focus.get(t,''), n=sum(1 for x in out if x['f']==t)))
-json.dump(dict(families=famlist, questions=out), open('public/questions.json','w'), ensure_ascii=False, separators=(',',':'))
+# ---- Exam domain workbooks (1, 2, 4): original MCQs, used as-is ----
+groups=[dict(id='d1',title='Exam Domain 1: cloud concepts',file='data/domain1-question-bank.xlsx'),
+        dict(id='d2',title='Exam Domain 2: security and compliance',file='data/domain2-question-bank.xlsx'),
+        dict(id='service',title='Exam Domain 3: cloud technology and services (service families)'),
+        dict(id='d4',title='Exam Domain 4: billing, pricing and support',file='data/domain4-question-bank.xlsx')]
+for g in groups:
+    if 'file' not in g: continue
+    wbd = openpyxl.load_workbook(g['file'])
+    focus = {r[0]: r[2] for r in wbd['Overview'].iter_rows(values_only=True) if r[0] and r[2] and str(r[0])[:2]==g['id'][1]+'.'}
+    sh = [w for w in wbd if w.title not in ('Overview','Learner Quiz')][0]
+    rowsd = [r for r in sh.iter_rows(min_row=2, values_only=True) if r[0]]
+    for r in rowsd:
+        topic,qn,typ,q,A,B,C,D,cor,ans,rat = r[:11]
+        opts=[clean(x) for x in (A,B,C,D)]
+        a_='ABCD'.index(cor); assert opts[a_]==clean(ans) and len(set(opts))==4, r
+        out.append(dict(f=topic,g=g['id'],k='Scenario' if typ.startswith('Scenario') else 'Concept',q=clean(q),o=opts,a=a_,r=clean(rat)))
+    for t in dict.fromkeys(r[0] for r in rowsd):
+        famlist.append(dict(name=t, group=g['id'], focus=focus.get(t,''), n=sum(1 for x in out if x['f']==t)))
+    print(g['id'], len(rowsd), file=sys.stderr)
+for g in groups: g.pop('file',None)
+json.dump(dict(groups=groups, families=famlist, questions=out), open('public/questions.json','w'), ensure_ascii=False, separators=(',',':'))
 print(len(out), counts, file=sys.stderr)
 for x in out[:2]+out[2:8:2]: print(json.dumps(x,ensure_ascii=False), file=sys.stderr)
-print([ (f['name'],f['services'],f['n']) for f in famlist], file=sys.stderr)
+print([ (f['name'],f.get('services'),f['n']) for f in famlist], file=sys.stderr)

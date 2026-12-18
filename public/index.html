@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AWS CLF-C02 service drill</title>
-<meta name="claude:search" content="A multiple-choice study tool for memorising AWS services for the Cloud Practitioner exam (CLF-C02). Pick a service family or a mixed round, answer questions, read the explanation, and retry what you missed. Uses spaced repetition boxes and shows mastery per family. Similar to a flashcard or quiz app.">
+<meta name="claude:search" content="A multiple-choice study tool for memorising AWS services for the Cloud Practitioner exam (CLF-C02). Pick an exam domain topic, a service family or a mixed round, answer questions, read the explanation, and retry what you missed. Uses spaced repetition boxes and shows mastery per family. Similar to a flashcard or quiz app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <header class="top">
   <div>
     <button class="brand" id="brand" aria-label="Back to start"><h1>AWS CLF-C02 service drill</h1></button>
-    <p>Match each AWS service to what it does. Miss one and it comes back sooner.</p>
+    <p>Drill AWS Cloud Practitioner facts until they stick. Miss one and it comes back sooner.</p>
   </div>
   <div class="stats" id="stats" aria-label="Your progress"></div>
 </header>
@@ -69,6 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fam:hover{border-color:var(--accent)}
 .fam .n{font-weight:600;line-height:1.3}
 .fam .m{font:500 .78rem var(--f-mono);color:var(--muted)}
+.grp{font:700 1rem var(--f-display);margin:24px 0 10px;color:var(--ink)}
 .fam .foc{font-size:.82rem;color:var(--muted);line-height:1.4}
 .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto;display:flex}
 .bar i{display:block;height:100%}
@@ -207,9 +208,10 @@ function renderHome(){
         h('span',{class:'bar',role:'img','aria-label':fc.mastered+' of '+fc.n+' mastered'},h('i',{class:'m4',style:'width:'+m+'%'}),h('i',{class:'m2',style:'width:'+l+'%'})),
         h('span',{class:'row'},h('span',{text:fc.mastered+'/'+fc.n+' mastered'}),fc.due?h('span',{class:'pill',text:fc.due+' due'}):null)))});
     return grid}
-  app.appendChild(h('section',{class:'sec'},h('h2',{},'Service families',makeSeg()),tiles('service')));
-  app.appendChild(h('section',{class:'sec'},h('h2',{},'Exam Domain 4: billing, pricing and support',makeSeg()),tiles('d4'),
-    h('div',{class:'legend'},h('span',{style:'--c:var(--ok)',text:'Mastered'}),h('span',{style:'--c:var(--accent)',text:'Learning'}),h('span',{style:'--c:var(--line)',text:'Not yet seen'}))));
+  var drill=h('section',{class:'sec'},h('h2',{},'Drill a topic',makeSeg()));
+  DATA.groups.forEach(function(g){drill.appendChild(h('h3',{class:'grp',text:g.title}));drill.appendChild(tiles(g.id))});
+  drill.appendChild(h('div',{class:'legend'},h('span',{style:'--c:var(--ok)',text:'Mastered'}),h('span',{style:'--c:var(--accent)',text:'Learning'}),h('span',{style:'--c:var(--line)',text:'Not yet seen'})));
+  app.appendChild(drill);
 
   var foot=h('div',{class:'foot'},h('span',{text:'Progress is saved in this browser only. A right answer moves a question up a box and out to a longer gap; a wrong answer sends it back to box 1.'}));
   var rb=h('button',{class:'link',type:'button',onclick:function(){
@@ -218,7 +220,7 @@ function renderHome(){
       h('button',{class:'link',type:'button',onclick:home},'Cancel'))}},'Reset progress');
   foot.appendChild(rb);app.appendChild(foot)}
 
-function split(q){var r=q.r;if(q.g==='d4')return ['',r];var i=r.indexOf(': ');return i<0?['',r]:[r.slice(0,i),r.slice(i+2)]}
+function split(q){var r=q.r;if(q.g)return ['',r];var i=r.indexOf(': ');return i<0?['',r]:[r.slice(0,i),r.slice(i+2)]}
 
 function renderQuiz(){
   var r=S.run,q=r.q,n=S.queue.length,answered=S.picked!=null,letters='ABCD';
