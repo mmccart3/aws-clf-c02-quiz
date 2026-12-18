@@ -84,6 +84,29 @@ for g in groups:
         famlist.append(dict(name=t, group=g['id'], focus=focus.get(t,''), n=sum(1 for x in out if x['f']==t)))
     print(g['id'], len(rowsd), file=sys.stderr)
 for g in groups: g.pop('file',None)
+for g in groups: g['l']='std'
+
+# ---- Advanced level: targeted-distractor questions, with a note on why each wrong option tempts ----
+wba = openpyxl.load_workbook('data/advanced-question-bank.xlsx')
+advgroups = [('a1','Domain 1','Domain 1: cloud concepts'),('a2','Domain 2','Domain 2: security and compliance'),
+             ('a3','Domain 3','Domain 3: cloud technology and services'),('a4','Domain 4','Domain 4: billing, pricing and support')]
+for gid, sheet, title in advgroups:
+    rowsa = [r for r in wba[sheet].iter_rows(min_row=2, values_only=True) if r[0]]
+    for r in rowsa:
+        task,qn,q,A,B,C,D,cor,ans,rat,why = r[:11]
+        opts=[clean(x) for x in (A,B,C,D)]; a_='ABCD'.index(cor)
+        assert opts[a_]==clean(ans) and len(set(opts))==4, r
+        notes=[]
+        for part in clean(why).split(' | '):
+            o=[x for x in opts if part.startswith(x+': ')]
+            assert len(o)==1, (sheet,qn,part)
+            notes.append(dict(o=o[0], t=part[len(o[0])+2:]))
+        assert len(notes)==3 and opts[a_] not in [n['o'] for n in notes], (sheet,qn)
+        out.append(dict(f=task,g=gid,l='adv',k='Challenge',q=clean(q),o=opts,a=a_,r=clean(rat),x=notes))
+    for t in dict.fromkeys(r[0] for r in rowsa):
+        famlist.append(dict(name=t, group=gid, n=sum(1 for x in out if x['f']==t and x.get('l')=='adv')))
+    groups.append(dict(id=gid,title=title,l='adv'))
+    print(gid, len(rowsa), file=sys.stderr)
 json.dump(dict(groups=groups, families=famlist, questions=out), open('public/questions.json','w'), ensure_ascii=False, separators=(',',':'))
 print(len(out), counts, file=sys.stderr)
 for x in out[:2]+out[2:8:2]: print(json.dumps(x,ensure_ascii=False), file=sys.stderr)
