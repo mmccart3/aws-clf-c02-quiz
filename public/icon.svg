@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="512" height="512" role="img" aria-label="CLF-C02 drill">
+<rect width="160" height="160" rx="36" fill="#2f4bd8"/>
+<circle cx="54" cy="72" r="22" fill="#fff"/><circle cx="80" cy="56" r="30" fill="#fff"/><circle cx="108" cy="72" r="22" fill="#fff"/><rect x="32" y="72" width="98" height="22" rx="11" fill="#fff"/>
+<polyline points="62,70 76,84 102,52" fill="none" stroke="#2f4bd8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80" y="132" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" letter-spacing="1" fill="#fff">CLF-C02</text>
+</svg>
