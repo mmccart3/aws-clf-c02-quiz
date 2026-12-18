@@ -23,7 +23,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);-webkit-
 h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{max-width:880px;margin:0 auto;padding:0 16px 64px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 64px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,17 +31,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 .hero{background:var(--hero);background-image:radial-gradient(rgba(255,255,255,.09) 1.5px,transparent 1.5px);background-size:26px 26px;color:#fff;border-radius:0 0 28px 28px;padding:28px 0 0}
-.hero .in{max-width:880px;margin:0 auto;padding:0 16px}
+.hero .in{max-width:960px;margin:0 auto;padding:0 16px}
 .hrow{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center;justify-content:space-between}
 .brand{flex:1 1 400px;display:flex;align-items:center;gap:18px;background:none;border:0;padding:0;text-align:left;color:inherit}
 .logo{flex:none;width:84px;height:84px;display:block;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
 .logo svg{display:block;width:100%;height:100%}
 .eyebrow{display:block;font:500 .74rem var(--f-mono);letter-spacing:.09em;text-transform:uppercase;opacity:.8}
-.hero h1{font-size:clamp(1.8rem,4.6vw,2.5rem);font-weight:800;letter-spacing:-.02em;margin:4px 0 6px}
+.hero h1{font-size:clamp(1.6rem,3.8vw,2.15rem);font-weight:800;letter-spacing:-.02em;margin:4px 0 6px}
 .tag1{margin:0;opacity:.88;max-width:40ch}
-.hstats{display:flex;gap:8px;flex:none}
-.hs{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;min-width:76px}
+.hstats{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+.hs{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 11px;min-width:68px}
 .hs b{display:block;font:500 1.3rem var(--f-mono);font-variant-numeric:tabular-nums}
+.hs b small{font-size:.8rem;opacity:.75}
+.hs.done{min-width:118px}
+.hbar{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:6px;overflow:hidden}
+.hbar u{display:block;height:100%;background:#ffd166;border-radius:99px;transition:width .3s}
 .hs span{font-size:.76rem;opacity:.85}
 .tabs{display:flex;gap:8px;margin-top:26px;align-items:flex-end}
 .tab{flex:1 1 0;max-width:330px;text-align:left;background:rgba(255,255,255,.12);border:0;border-radius:14px 14px 0 0;padding:12px 16px 14px;color:#fff;transition:background .15s}
@@ -56,7 +60,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hero.compact h1{font-size:1.25rem;margin:0}
 .hero.compact .eyebrow,.hero.compact .tag1,.hero.compact .tabs{display:none}
 .hero.compact .hs{padding:4px 10px;min-width:70px}.hero.compact .hs b{font-size:1rem}
-@media (max-width:560px){.logo{width:64px;height:64px}.tab .sub{display:none}}
+@media (max-width:560px){.logo{width:64px;height:64px}.tab .sub{display:none}.hstats{flex:1 1 100%}.hs{flex:1 1 0;min-width:0}.hs.done{flex:1.7 1 0}.tab .t{flex-direction:column;gap:0}}
 </style>
 <header class="hero" id="hero"><div class="in" id="heroin"></div></header>
 
@@ -92,7 +96,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dom{display:flex;align-items:center;gap:12px;margin:30px 0 12px;flex-wrap:wrap}
 .dom .badge{flex:none;width:38px;height:38px;border-radius:11px;background:var(--dc);color:var(--surface);display:grid;place-items:center;font:700 .95rem var(--f-display)}
 .dom h3{font-size:1.15rem;font-weight:700}
-.dom .w{margin-left:auto;font:500 .78rem var(--f-mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.dom .w.first{margin-left:auto}.dom .w.first+.w{margin-left:0}
+.dom .w{font:500 .78rem var(--f-mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
 .fams{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .fam{text-align:left;background:var(--surface);border:1px solid var(--line);background:linear-gradient(var(--dc),var(--dc)) top/100% 4px no-repeat,var(--surface);border-radius:14px;padding:18px 15px 13px;display:flex;flex-direction:column;gap:7px;min-height:118px;transition:transform .15s,box-shadow .15s,border-color .15s}
 .fam:hover{transform:translateY(-2px);box-shadow:0 6px 0 color-mix(in srgb,var(--dc) 18%,transparent);border-color:var(--dc)}
@@ -103,7 +108,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fam .foc{font-size:.82rem;color:var(--muted);line-height:1.4}
 .bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto;display:flex}
 .bar i{display:block;height:100%}
-.bar .m4{background:var(--ok)}.bar .m2{background:var(--dc)}
+.bar .m4{background:var(--ok)}.bar .m2{background:var(--dc)}.bar .m1{background:var(--warn)}
 .fam .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
 .pill{font:500 .72rem var(--f-mono);background:var(--warn-bg);color:var(--warn);border-radius:99px;padding:2px 8px}
 .legend{display:flex;gap:16px;font-size:.8rem;color:var(--muted);margin-top:22px;flex-wrap:wrap}
@@ -188,9 +193,9 @@ function pick(pool,n){
   var later=shuffle(pool.filter(function(q){return P(q)&&!isDue(q)}));
   return due.concat(fresh,later).slice(0,n)}
 
-function counts(list){var c={n:list.length,due:0,fresh:0,missed:0,mastered:0,learning:0};
+function counts(list){var c={n:list.length,due:0,fresh:0,missed:0,mastered:0,learning:0,done:0};
   list.forEach(function(q){var p=P(q);if(!p){c.fresh++;return}
-    if(p.d<=Date.now())c.due++;if(p.b===1)c.missed++;if(p.b>=4)c.mastered++;else if(p.b>=2)c.learning++});return c}
+    c.done++;if(p.d<=Date.now())c.due++;if(p.b===1)c.missed++;if(p.b>=4)c.mastered++;else if(p.b>=2)c.learning++});return c}
 
 function start(title,list){
   if(!list.length)return;
@@ -223,13 +228,14 @@ function renderHero(){
     h('span',{class:'logo',html:LOGO}),
     h('span',{},h('span',{class:'eyebrow',text:'AWS Certified Cloud Practitioner · CLF-C02'}),h('h1',{text:'Cloud Practitioner drill'}),h('p',{class:'tag1',text:'Short multiple-choice rounds that bring back what you miss.'})));
   var stats=h('div',{class:'hstats','aria-label':'Your progress'});
+  stats.appendChild(h('div',{class:'hs done',title:'Questions you have answered at least once'},h('b',{},String(c.done),h('small',{text:' / '+c.n})),h('span',{text:'completed'}),h('i',{class:'hbar'},h('u',{style:'width:'+(c.n?c.done/c.n*100:0)+'%'}))));
   [[c.mastered,'mastered'],[c.due,'due now'],[c.missed,'to retry']].forEach(function(s){stats.appendChild(h('div',{class:'hs'},h('b',{text:String(s[0])}),h('span',{text:s[1]})))});
   inn.appendChild(h('div',{class:'hrow'},brand,stats));
   var tabs=h('div',{class:'tabs',role:'group','aria-label':'Question level'});
   LEVELS.forEach(function(x){
     var list=DATA.questions.filter(function(q){return (q.l||'std')===x[0]}),cc=counts(list);
     tabs.appendChild(h('button',{type:'button',class:'tab','aria-pressed':String(LEVEL===x[0]),onclick:function(){LEVEL=x[0];store.lv=LEVEL;save();home()}},
-      h('span',{class:'t'},x[1],h('small',{text:cc.mastered+'/'+cc.n+' mastered'})),h('span',{class:'sub',text:x[2]})))});
+      h('span',{class:'t'},x[1],h('small',{text:cc.done+'/'+cc.n+' completed'})),h('span',{class:'sub',text:x[2]})))});
   inn.appendChild(tabs)}
 
 function render(){
@@ -262,20 +268,21 @@ function renderHome(){
   function tiles(group){var grid=h('div',{class:'fams'}),dn=dnum(group);
     DATA.families.filter(function(f){return f.group===group}).forEach(function(f){
       var list=all.filter(function(q){return q.f===f.name}),fc=counts(list);
-      var m=fc.mastered/fc.n*100,l=fc.learning/fc.n*100,mm=/^(\d\.\d)\s+(.*)$/.exec(f.name);
+      var m=fc.mastered/fc.n*100,l=fc.learning/fc.n*100,x=fc.missed/fc.n*100,mm=/^(\d\.\d)\s+(.*)$/.exec(f.name);
       grid.appendChild(h('button',{class:'fam',style:dc(dn),onclick:function(){start(f.name,pick(list,famLen||list.length))}},
         h('span',{class:'top'},mm?h('span',{class:'chip',text:mm[1]}):null,h('span',{class:'n',text:mm?mm[2]:f.name})),
         h('span',{class:'m',text:(f.services?plural(f.services,'service')+' · ':'')+plural(list.length,'question')}),
         f.focus?h('span',{class:'foc',text:f.focus}):null,
-        h('span',{class:'bar',role:'img','aria-label':fc.mastered+' of '+fc.n+' mastered'},h('i',{class:'m4',style:'width:'+m+'%'}),h('i',{class:'m2',style:'width:'+l+'%'})),
-        h('span',{class:'row'},h('span',{text:fc.mastered+'/'+fc.n+' mastered'}),fc.due?h('span',{class:'pill',text:fc.due+' due'}):null)))});
+        h('span',{class:'bar',role:'img','aria-label':fc.done+' of '+fc.n+' completed, '+fc.mastered+' mastered'},h('i',{class:'m4',style:'width:'+m+'%'}),h('i',{class:'m2',style:'width:'+l+'%'}),h('i',{class:'m1',style:'width:'+x+'%'})),
+        h('span',{class:'row'},h('span',{title:'Answered at least once',text:fc.done+'/'+fc.n+' completed'+(fc.mastered?' · '+fc.mastered+' mastered':'')}),fc.due?h('span',{class:'pill',text:fc.due+' due'}):null)))});
     return grid}
   var drill=h('section',{class:'sec'},secHead('Drill a topic','Pick a topic, then choose how many questions per round.',makeSeg()));
   DATA.groups.filter(function(g){return (g.l||'std')===LEVEL}).forEach(function(g){
     var n=dnum(g.id),name=g.title.split(': ')[1]||g.title;name=name.replace(/\s*\(.*\)$/,'');name=name.charAt(0).toUpperCase()+name.slice(1);
-    drill.appendChild(h('div',{class:'dom',style:dc(n)},h('span',{class:'badge',text:'D'+n}),h('h3',{text:'Domain '+n+': '+name}),h('span',{class:'w',text:WEIGHT[n]+'% of the exam'})));
+    var names=DATA.families.filter(function(f){return f.group===g.id}).map(function(f){return f.name}),gc=counts(all.filter(function(q){return names.indexOf(q.f)>=0}));
+    drill.appendChild(h('div',{class:'dom',style:dc(n)},h('span',{class:'badge',text:'D'+n}),h('h3',{text:'Domain '+n+': '+name}),h('span',{class:'w first',title:'Answered at least once',text:gc.done+'/'+gc.n+' completed'}),h('span',{class:'w',text:WEIGHT[n]+'% of the exam'})));
     drill.appendChild(tiles(g.id))});
-  drill.appendChild(h('div',{class:'legend'},h('span',{style:'--c:var(--ok)',text:'Mastered'}),h('span',{style:'--c:var(--accent)',text:'Learning'}),h('span',{style:'--c:var(--line)',text:'Not yet seen'})));
+  drill.appendChild(h('div',{class:'legend'},h('span',{style:'--c:var(--ok)',text:'Mastered'}),h('span',{style:'--c:var(--accent)',text:'Learning'}),h('span',{style:'--c:var(--warn)',text:'To retry'}),h('span',{style:'--c:var(--line)',text:'Not yet seen'})));
   app.appendChild(drill);
 
   var foot=h('div',{class:'foot'},h('span',{text:'Progress is saved in this browser only. A right answer moves a question up a box and out to a longer gap; a wrong answer sends it back to box 1.'}));
@@ -324,7 +331,8 @@ function renderResult(){
   var card=h('div',{class:'card'},
     h('div',{class:'qhead'},h('span',{text:S.title+' · finished'})),
     h('div',{class:'res'},h('span',{class:'score',text:S.ok+' / '+n}),h('span',{style:'color:var(--muted)',text:pc+'% correct'})),
-    h('p',{style:'margin:8px 0 0',text:m.length?('Read the '+m.length+' you missed below, then retry them while they are fresh.'):'Clean round. These questions will come back later at longer gaps.'}));
+    h('p',{style:'margin:8px 0 0',text:m.length?('Read the '+m.length+' you missed below, then retry them while they are fresh.'):'Clean round. These questions will come back later at longer gaps.'}),
+    h('p',{class:'hint',style:'margin:10px 0 0',text:'Overall: '+counts(qs()).done+' of '+qs().length+' '+(LEVEL==='adv'?'Advanced':'Standard')+' questions completed.'}));
   if(m.length){var ul=h('ul',{class:'miss'});
     m.forEach(function(q){var s=split(q);ul.appendChild(h('li',{},s[0]?h('span',{class:'svc',text:s[0]}):null,h('span',{text:s[1]})))});card.appendChild(ul)}
   var nav=h('div',{class:'nav'});

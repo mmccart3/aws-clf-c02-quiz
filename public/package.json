@@ -1,0 +1,8 @@
+{
+  "name": "aws-clf-c02-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multiple-choice drill for memorising AWS services (CLF-C02)",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
