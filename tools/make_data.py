@@ -87,26 +87,46 @@ for g in groups: g.pop('file',None)
 for g in groups: g['l']='std'
 
 # ---- Advanced level: targeted-distractor questions, with a note on why each wrong option tempts ----
+# Source: the combined 200-question bank (sheet "All Questions"), weighted to the exam domain percentages.
+# Advanced questions that were moved to a different task since they were first released. Keeping the old task here
+# lets the page carry learners' saved progress across (progress ids include the task). Format: {"question text": "old task"}.
+try: prev = json.load(open('data/moved_questions.json'))
+except Exception: prev = {}
 wba = openpyxl.load_workbook('data/advanced-question-bank.xlsx')
-advgroups = [('a1','Domain 1','Domain 1: cloud concepts'),('a2','Domain 2','Domain 2: security and compliance'),
-             ('a3','Domain 3','Domain 3: cloud technology and services'),('a4','Domain 4','Domain 4: billing, pricing and support')]
-for gid, sheet, title in advgroups:
-    rowsa = [r for r in wba[sheet].iter_rows(min_row=2, values_only=True) if r[0]]
-    for r in rowsa:
-        task,qn,q,A,B,C,D,cor,ans,rat,why = r[:11]
-        opts=[clean(x) for x in (A,B,C,D)]; a_='ABCD'.index(cor)
-        assert opts[a_]==clean(ans) and len(set(opts))==4, r
+wsa = wba['All Questions']
+hdra = list(next(wsa.iter_rows(max_row=1, values_only=True)))
+rows_adv = [dict(zip(hdra, r)) for r in wsa.iter_rows(min_row=2, values_only=True) if r[0]]
+advtitles = {'1':'Domain 1: cloud concepts','2':'Domain 2: security and compliance','3':'Domain 3: cloud technology and services','4':'Domain 4: billing, pricing and support'}
+def tasknum(t): return tuple(int(x) for x in str(t).split(' ',1)[0].split('.'))
+moved = 0
+for dn in '1234':
+    gid = 'a'+dn
+    rsa = sorted([r for r in rows_adv if str(r['Domain']).split(' ')[1]==dn], key=lambda r: tasknum(r['Task']))
+    for r in rsa:
+        task=clean(r['Task']); q=r['Question']; opts=[clean(r[k]) for k in ('Option A','Option B','Option C','Option D')]
+        a_='ABCD'.index(r['Correct Option']); assert opts[a_]==clean(r['Correct Answer']) and len(set(opts))==4 and all(opts), r
         notes=[]
-        for part in clean(why).split(' | '):
+        for part in clean(r['Why the distractors are tempting']).split(' | '):
             o=[x for x in opts if part.startswith(x+': ')]
-            assert len(o)==1, (sheet,qn,part)
+            assert len(o)==1, (r['Q#'],part)
             notes.append(dict(o=o[0], t=part[len(o[0])+2:]))
-        assert len(notes)==3 and opts[a_] not in [n['o'] for n in notes], (sheet,qn)
-        out.append(dict(f=task,g=gid,l='adv',k='Challenge',q=clean(q),o=opts,a=a_,r=clean(rat),x=notes))
-    for t in dict.fromkeys(r[0] for r in rowsa):
+        assert len(notes)==3 and opts[a_] not in [n['o'] for n in notes], r['Q#']
+        item=dict(f=task,g=gid,l='adv',k='Challenge',q=clean(q),o=opts,a=a_,r=clean(r['Rationale']),x=notes)
+        if prev.get(item['q']) not in (None, task):
+            item['ot']=prev[item['q']]; moved+=1
+        out.append(item)
+    for t in dict.fromkeys(clean(r['Task']) for r in rsa):
         famlist.append(dict(name=t, group=gid, n=sum(1 for x in out if x['f']==t and x.get('l')=='adv')))
-    groups.append(dict(id=gid,title=title,l='adv'))
-    print(gid, len(rowsa), file=sys.stderr)
+    groups.append(dict(id=gid,title=advtitles[dn],l='adv'))
+    print(gid, len(rsa), file=sys.stderr)
+
+# Repeated stems (same topic, same wording, different options) need their own progress record: number the repeats.
+_seen = collections.Counter()
+for x in out:
+    k = (x.get('l','std'), x['f'], x['q']); _seen[k] += 1
+    if _seen[k] > 1: x['v'] = _seen[k]
+print('repeated stems given their own id:', sum(1 for x in out if x.get('v')), file=sys.stderr)
+print('advanced questions moved between tasks:', moved, file=sys.stderr)
 json.dump(dict(groups=groups, families=famlist, questions=out), open('public/questions.json','w'), ensure_ascii=False, separators=(',',':'))
 print(len(out), counts, file=sys.stderr)
 for x in out[:2]+out[2:8:2]: print(json.dumps(x,ensure_ascii=False), file=sys.stderr)

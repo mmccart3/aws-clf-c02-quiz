@@ -177,7 +177,8 @@ function h(tag,attrs){var e=document.createElement(tag);attrs=attrs||{};
 function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&o.p)return o}}catch(e){}return memStore||{p:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){memStore=store}}
 function qs(){return DATA.questions.filter(function(q){return (q.l||'std')===LEVEL})}
-function hid(q){var s=(q.l==='adv'?'adv|':'')+q.f+'|'+q.q,x=5381;for(var i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return (x>>>0).toString(36)}
+function hid(q){var s=(q.l==='adv'?'adv|':'')+q.f+'|'+q.q+(q.v?'|'+q.v:''),x=5381;for(var i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return (x>>>0).toString(36)}
+function migrate(){var moved=false;DATA.questions.forEach(function(q){if(!q.ot)return;var oi=hid({l:q.l,f:q.ot,q:q.q});if(store.p[oi]&&!store.p[q.id]){store.p[q.id]=store.p[oi];delete store.p[oi];moved=true}});if(moved)save()}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function P(q){return store.p[q.id]}
 function isDue(q){var p=P(q);return !!p&&p.d<=Date.now()}
@@ -352,7 +353,7 @@ document.addEventListener('keydown',function(e){
 
 document.getElementById('heroin').appendChild(h('div',{class:'hrow'},h('div',{class:'brand'},h('span',{class:'logo',html:LOGO}),h('span',{},h('span',{class:'eyebrow',text:'AWS Certified Cloud Practitioner · CLF-C02'}),h('h1',{text:'Cloud Practitioner drill'})))));
 fetch('questions.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-  d.questions.forEach(function(q){q.id=hid(q)});DATA=d;store=load();LEVEL=store.lv==='adv'?'adv':'std';render()})
+  d.questions.forEach(function(q){q.id=hid(q)});DATA=d;store=load();migrate();LEVEL=store.lv==='adv'?'adv':'std';render()})
  .catch(function(){app.textContent='';app.appendChild(h('p',{text:'The question file could not be loaded. Reload the page, or check that questions.json sits next to index.html.'}))});
 })();
 </script>
